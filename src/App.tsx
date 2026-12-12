@@ -78,6 +78,16 @@ export default function App() {
     DB.getHospitals().find(h => h.id === "HOSP-001") || DB.getHospitals()[0]
   );
 
+  // App boot loading state
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Role Authentication states
   const [users, setUsers] = useState<UserProfile[]>(DB.getUsers());
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -247,7 +257,22 @@ export default function App() {
   return (
     <div className={`${darkMode ? "dark" : ""} min-h-screen font-sans antialiased bg-[#F4F7FA] dark:bg-[#09111E] text-slate-800 dark:text-slate-100 transition-colors duration-200`} dir={isRtl ? "rtl" : "ltr"}>
       
-      {!isAuthenticated ? (
+      {isLoading ? (
+        <div className="min-h-screen bg-[#0B2545] text-white flex flex-col items-center justify-center p-4">
+          <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-6 shadow-xl animate-pulse">
+            <Heart className="w-8 h-8 text-teal-300 animate-bounce" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">
+            CareMatrix Hospital OS
+          </h1>
+          <p className="text-xs text-slate-300 mb-6 font-medium">
+            Initializing secure multi-tenant cloud database &amp; clinical modules...
+          </p>
+          <div className="w-48 bg-white/10 h-1.5 rounded-full overflow-hidden">
+            <div className="bg-teal-400 h-full rounded-full animate-[indeterminate_1.5s_infinite_linear]" style={{ width: "65%" }} />
+          </div>
+        </div>
+      ) : !isAuthenticated ? (
         showActivationPage ? (
           <CustomerActivation
             onBackToLogin={() => setShowActivationPage(false)}
