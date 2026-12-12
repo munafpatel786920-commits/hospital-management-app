@@ -191,41 +191,35 @@ export default function DashboardHome({
   return (
     <div className="space-y-6">
       
-      {/* 1. Header Medical Workspace Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 rounded-2xl border border-slate-800 p-6 text-white shadow-xl">
-        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-          <HeartPulse className="w-40 h-40 text-teal-400 animate-pulse" />
-        </div>
-        <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] opacity-10" />
-
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6 z-10">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/25 text-xs font-semibold text-teal-300">
-              <span className="w-2 h-2 rounded-full bg-teal-400 animate-ping" />
-              <span className="font-bold text-white tracking-wide">{hospitalName}</span>
-              <span className="text-teal-400/80">•</span>
-              <span className="text-teal-200 text-[11px]">Clinical Hub v4.2</span>
+      {/* 1. Clinical Operations Header */}
+      <div className="bg-white dark:bg-[#0F1929] rounded-xl border border-slate-200 dark:border-slate-800 border-t-2 border-t-[#0B3C5D] dark:border-t-teal-500 p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3C5D] dark:text-teal-400">
+              <span>{hospitalName}</span>
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+              <span className="text-slate-500 dark:text-slate-400 font-medium">Clinical Operations Center</span>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
-              {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-blue-300">{userName}</span>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {greeting}, {userName}
             </h2>
-            <p className="text-sm text-slate-300 max-w-xl">
-              Welcome to the central command panel. You have <span className="font-semibold text-white">{todayApts.length} consultations scheduled for today</span>, with <span className="font-semibold text-white">{activeAdmissions} active inpatients currently admitted</span> in the ward.
+            <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+              You have <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{todayApts.length} consultations</span> scheduled for today and <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{activeAdmissions} active inpatients</span> currently admitted.
             </p>
           </div>
 
-          <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-6 gap-4">
+          <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 pt-4 md:pt-0 md:pl-6 gap-3 shrink-0">
             <div className="text-left md:text-right">
-              <span className="text-xs font-semibold uppercase tracking-widest text-slate-400 block">Current Node Session</span>
-              <div className="font-semibold text-slate-200 mt-0.5 text-sm flex items-center gap-1.5 md:justify-end">
-                <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Active Clinical Role</span>
+              <div className="font-semibold text-slate-900 dark:text-white mt-0.5 text-sm flex items-center gap-1.5 md:justify-end">
+                <Briefcase className="w-3.5 h-3.5 text-[#0B3C5D] dark:text-teal-400" />
                 <span>{userRole}</span>
               </div>
             </div>
             
             <div className="text-right">
-              <span className="text-xs font-semibold uppercase tracking-widest text-slate-400 block">Hospital Live Time</span>
-              <div className="font-mono text-base font-bold text-teal-300 mt-0.5 tracking-wider">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Hospital Time</span>
+              <div className="font-mono tabular-nums text-base font-bold text-[#0B3C5D] dark:text-teal-400 mt-0.5">
                 {liveTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
               </div>
             </div>
@@ -233,35 +227,36 @@ export default function DashboardHome({
         </div>
       </div>
 
-      {/* 2. Primary Metrics Bento Grid */}
+      {/* 2. Primary Clinical KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Metric 1: Total Patients */}
         <motion.div 
           whileHover={{ y: -2 }}
           transition={{ duration: 0.15 }}
-          className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-xs flex flex-col justify-between hover:shadow-md transition-all cursor-pointer group" 
+          className="p-4 bg-white dark:bg-[#0F1929] border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col justify-between hover:border-[#0B3C5D]/40 dark:hover:border-teal-500/40 transition-colors cursor-pointer group" 
           onClick={() => onNavigate("patients")}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Patients Registry</span>
-            <div className="p-2 bg-blue-50 dark:bg-blue-950/40 rounded-xl text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform border border-blue-100/30">
-              <Users className="w-5 h-5" />
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Patients Registry</span>
+            <div className="p-2 bg-sky-50 dark:bg-sky-950/40 rounded-lg text-[#0B3C5D] dark:text-sky-400">
+              <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl font-black font-mono text-slate-800 dark:text-white leading-none">
+          <div className="mt-3">
+            <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-none">
               {totalPatients}
             </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[10px] text-slate-400">
-              <span className="px-1.5 py-0.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold rounded font-mono">
+            <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono tabular-nums font-semibold text-[#0B3C5D] dark:text-sky-400">
                 +{patients.filter(p => {
                   const oneWeekAgo = new Date();
                   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
                   return new Date(p.createdAt) > oneWeekAgo;
                 }).length} this week
               </span>
-              <span>Registered active lives</span>
+              <span aria-hidden="true">·</span>
+              <span>Registered patients</span>
             </div>
           </div>
         </motion.div>
@@ -270,24 +265,25 @@ export default function DashboardHome({
         <motion.div 
           whileHover={{ y: -2 }}
           transition={{ duration: 0.15 }}
-          className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-xs flex flex-col justify-between hover:shadow-md transition-all cursor-pointer group" 
+          className="p-4 bg-white dark:bg-[#0F1929] border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col justify-between hover:border-[#0B3C5D]/40 dark:hover:border-teal-500/40 transition-colors cursor-pointer group" 
           onClick={() => onNavigate("appointments")}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Clinician Schedule</span>
-            <div className="p-2 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition-transform border border-indigo-100/30">
-              <Calendar className="w-5 h-5" />
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Clinician Schedule</span>
+            <div className="p-2 bg-teal-50 dark:bg-teal-950/40 rounded-lg text-teal-700 dark:text-teal-400">
+              <Calendar className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl font-black font-mono text-slate-800 dark:text-white leading-none">
+          <div className="mt-3">
+            <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-none">
               {todayApts.length}
             </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[10px] text-slate-400">
-              <span className="px-1.5 py-0.5 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold rounded font-mono">
-                {appointments.filter(a => a.date === todayDateStr && a.status === "Completed").length} done
+            <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
+                {appointments.filter(a => a.date === todayDateStr && a.status === "Completed").length} completed
               </span>
-              <span>Pending consultations today</span>
+              <span aria-hidden="true">·</span>
+              <span>Pending today</span>
             </div>
           </div>
         </motion.div>
@@ -296,27 +292,27 @@ export default function DashboardHome({
         <motion.div 
           whileHover={{ y: -2 }}
           transition={{ duration: 0.15 }}
-          className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-xs flex flex-col justify-between hover:shadow-md transition-all cursor-pointer group" 
+          className="p-4 bg-white dark:bg-[#0F1929] border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col justify-between hover:border-[#0B3C5D]/40 dark:hover:border-teal-500/40 transition-colors cursor-pointer group" 
           onClick={() => onNavigate("ipd")}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Bed Occupancy Rate</span>
-            <div className="p-2 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform border border-emerald-100/30">
-              <Bed className="w-5 h-5" />
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Bed Occupancy Rate</span>
+            <div className="p-2 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg text-emerald-700 dark:text-emerald-400">
+              <Bed className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4 space-y-2">
+          <div className="mt-3 space-y-2">
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black font-mono text-slate-800 dark:text-white leading-none">
+              <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-none">
                 {bedOccupancyRate}%
               </span>
-              <span className="text-xs text-slate-400">
-                ({availableBeds} / {totalBedsCount} available)
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                {availableBeds}/{totalBedsCount} open
               </span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
               <div 
-                className="bg-emerald-500 h-full rounded-full transition-all duration-500" 
+                className="bg-emerald-600 h-full rounded-full transition-all duration-300" 
                 style={{ width: `${bedOccupancyRate}%` }}
               />
             </div>
@@ -327,22 +323,22 @@ export default function DashboardHome({
         <motion.div 
           whileHover={{ y: -2 }}
           transition={{ duration: 0.15 }}
-          className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-xs flex flex-col justify-between hover:shadow-md transition-all cursor-pointer group" 
+          className="p-4 bg-white dark:bg-[#0F1929] border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col justify-between hover:border-[#0B3C5D]/40 dark:hover:border-teal-500/40 transition-colors cursor-pointer group" 
           onClick={() => onNavigate("billing")}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Hospital Net Cashflow</span>
-            <div className="p-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl text-amber-600 dark:text-amber-400 group-hover:scale-105 transition-transform border border-amber-100/30">
-              <DollarSign className="w-5 h-5" />
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Hospital Net Cashflow</span>
+            <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-700 dark:text-slate-300">
+              <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 leading-none">
+          <div className="mt-3">
+            <div className="text-2xl font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400 leading-none">
               {formatCurrency(netRevenue, countryCode)}
             </div>
-            <div className="flex items-center justify-between mt-2 text-[9px] text-slate-400 border-t border-slate-100 dark:border-slate-800/80 pt-2 font-mono">
+            <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2 font-mono tabular-nums">
               <span>Gross: {formatCurrency(grossRevenue, countryCode)}</span>
-              <span>Salaries: {formatCurrency(totalSalariesPaid, countryCode)}</span>
+              <span>Payroll: {formatCurrency(totalSalariesPaid, countryCode)}</span>
             </div>
           </div>
         </motion.div>
@@ -562,13 +558,13 @@ export default function DashboardHome({
                     <>
                       <Bar 
                         dataKey="Consultations" 
-                        fill="#0d9488" 
+                        fill="#0b3c5d" 
                         radius={[4, 4, 0, 0]}
                         maxBarSize={40}
                       />
                       <Bar 
                         dataKey="Admissions" 
-                        fill="#6366f1" 
+                        fill="#0d9488" 
                         radius={[4, 4, 0, 0]}
                         maxBarSize={40}
                       />
@@ -610,15 +606,15 @@ export default function DashboardHome({
         </div>
 
         {/* Right Column (1/3 width): Compliance Audit Trail & Live Filter */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-xs flex flex-col">
+        <div className="bg-white dark:bg-[#0F1929] border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col">
           
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 dark:text-white text-base flex items-center gap-1.5">
-                <Activity className="w-5 h-5 text-teal-600 animate-pulse" />
-                Audit Trail Logs
+              <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[#0B3C5D] dark:text-teal-400" />
+                <span>Audit Trail Logs</span>
               </h3>
-              <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping" title="Live connection active" />
+              <span className="text-[11px] font-medium text-slate-400 tabular-nums">{filteredLogs.length} recent</span>
             </div>
             
             {/* Log Search */}

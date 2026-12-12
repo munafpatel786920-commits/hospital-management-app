@@ -217,6 +217,10 @@ export default function ClinicalModules({
   };
 
   const handlePrintPrescription = (rec: OPDRecord) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Printing prescriptions");
+      return;
+    }
     const hospital = DB.getHospitals().find(h => h.id === hospitalId);
     const hospitalName = hospital?.name || "St. Mary General Hospital";
     const hospitalLogo = hospital?.logoUrl || "";
@@ -755,6 +759,10 @@ export default function ClinicalModules({
   };
 
   const handlePrintLabInvoice = (test: LabTest) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Printing lab invoices");
+      return;
+    }
     const invoice = DB.getBillingInvoices(hospitalId).find(inv => 
       inv.patientId === test.patientId && 
       inv.items.some(item => item.description.includes(test.testName))
@@ -834,6 +842,10 @@ export default function ClinicalModules({
   };
 
   const handlePrintLabReport = (test: LabTest) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting lab report PDFs");
+      return;
+    }
     const doc = new jsPDF();
     const currentHosp = DB.getHospitals().find(h => h.id === hospitalId);
     const hosp = {
@@ -1726,6 +1738,10 @@ export default function ClinicalModules({
   };
 
   const handlePrintCard = (donor: BloodDonor) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Printing donor cards");
+      return;
+    }
     const printWindow = window.open("", "_blank", "width=700,height=500");
     if (!printWindow) {
       alert("Please allow popups to print the donor card.");

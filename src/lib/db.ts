@@ -744,6 +744,9 @@ class CareMatrixDatabase {
   private isApplyingRemoteUpdate: boolean = false;
   private cloudStatus: "connected" | "syncing" | "offline" = "syncing";
   private lastSyncedAt: string | null = null;
+  private demoMode: boolean = false;
+  private preDemoSnapshot: SystemDB | null = null;
+  private demoBlockedCallback: ((msg: string) => void) | null = null;
 
   constructor() {
     const existing = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -840,6 +843,7 @@ class CareMatrixDatabase {
     try {
       const stateDocRef = doc(firestore, "app_state", "global_erp");
       onSnapshot(stateDocRef, (snap) => {
+        if (this.demoMode) return;
         if (snap.exists()) {
           const docData = snap.data();
           if (docData && docData.data) {
@@ -882,6 +886,7 @@ class CareMatrixDatabase {
   }
 
   private async pushToFirestore() {
+    if (this.demoMode) return;
     try {
       const stateDocRef = doc(firestore, "app_state", "global_erp");
       await setDoc(stateDocRef, {
@@ -920,7 +925,62 @@ class CareMatrixDatabase {
     };
   }
 
+  public isDemoMode(): boolean {
+    return this.demoMode;
+  }
+
+  public setDemoBlockedHandler(cb: ((msg: string) => void) | null) {
+    this.demoBlockedCallback = cb;
+  }
+
+  public notifyDemoBlocked(actionLabel = "This action") {
+    const msg = `Demo Restriction: ${actionLabel} is disabled in Demo Mode. Activate a license for full access.`;
+    if (this.demoBlockedCallback) {
+      this.demoBlockedCallback(msg);
+    }
+  }
+
+  public setDemoMode(enabled: boolean) {
+    if (enabled === this.demoMode) return;
+    if (enabled) {
+      this.preDemoSnapshot = JSON.parse(JSON.stringify(this.data));
+      this.demoMode = true;
+      // Load isolated sample seed data so live customer/hospital data is never exposed in Demo
+      const seedCopy: SystemDB = JSON.parse(JSON.stringify(SEED_DATA));
+      seedCopy.rolePermissions = this.getDefaultRolePermissions();
+      seedCopy.activationKeys = [];
+      seedCopy.hospitals = seedCopy.hospitals.map(h => ({
+        ...h,
+        isLifetimeLicense: true,
+        licenseExpiresAt: "lifetime",
+        licenseDuration: "lifetime"
+      }));
+      this.data = seedCopy;
+      this.notifySubscribers();
+    } else {
+      this.demoMode = false;
+      if (this.preDemoSnapshot) {
+        this.data = this.preDemoSnapshot;
+        this.preDemoSnapshot = null;
+      } else {
+        const existing = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (existing) {
+          try {
+            this.data = JSON.parse(existing);
+          } catch {
+            // keep current data fallback
+          }
+        }
+      }
+      this.notifySubscribers();
+    }
+  }
+
   public async syncWithCloud(): Promise<boolean> {
+    if (this.demoMode) {
+      this.notifyDemoBlocked("Cloud sync");
+      return false;
+    }
     try {
       this.cloudStatus = "syncing";
       this.notifySubscribers();
@@ -934,6 +994,9 @@ class CareMatrixDatabase {
   }
 
   private save(skipCloudSync = false) {
+    if (this.demoMode) {
+      return;
+    }
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(this.data));
     } catch (err) {
@@ -1967,5 +2030,137 @@ class CareMatrixDatabase {
   }
 }
 
-export const DB = new CareMatrixDatabase();
+const rawDB = new CareMatrixDatabase();
+
+const DEMO_ALLOWED_METHODS = new Set([
+  "subscribe",
+  "getCloudStatus",
+  "setDemoMode",
+  "isDemoMode",
+  "setDemoBlockedHandler",
+  "notifyDemoBlocked",
+  "hasPermission",
+  "getDefaultRolePermissions",
+  "getRolePermissions",
+  "getHospitals",
+  "getUsers",
+  "getPatients",
+  "getDoctors",
+  "getStaff",
+  "getAppointments",
+  "getOPD",
+  "getIPD",
+  "getBeds",
+  "getMedicines",
+  "getMedicinePurchases",
+  "getExpenses",
+  "getLabTests",
+  "getBillingInvoices",
+  "getAmbulances",
+  "getBloodDonors",
+  "getBloodTransactions",
+  "getBloodStock",
+  "getInventory",
+  "getHRRecord",
+  "getAuditLogs",
+  "getActivationKeys",
+  "isHospitalLicenseActive",
+  "verifyActivationKey",
+]);
+
+const DEMO_ACTION_LABELS: Record<string, string> = {
+  addPatient: "Adding patients",
+  updatePatient: "Editing patients",
+  addDoctor: "Adding doctors",
+  updateDoctorStatus: "Updating doctor status",
+  addStaff: "Adding staff",
+  addAppointment: "Booking appointments",
+  updateAppointmentStatus: "Updating appointments",
+  addOPD: "Saving OPD prescriptions",
+  addIPD: "Admitting IPD patients",
+  dischargeIPD: "Discharging IPD patients",
+  addBed: "Adding hospital beds",
+  deleteBed: "Deleting hospital beds",
+  addMedicine: "Adding medicines",
+  sellMedicine: "Dispensing medicines",
+  restockMedicine: "Restocking pharmacy",
+  addMedicinePurchase: "Recording pharmacy purchases",
+  addExpense: "Adding expenses",
+  deleteExpense: "Deleting expenses",
+  addLabTest: "Ordering lab tests",
+  updateLabTestResult: "Updating lab results",
+  collectSample: "Collecting lab samples",
+  addBillingInvoice: "Creating billing invoices",
+  updateInvoiceStatus: "Updating invoice payments/refunds",
+  updateAmbulanceStatus: "Updating ambulance status",
+  addAmbulanceTrip: "Dispatching ambulances",
+  completeAmbulanceTrips: "Completing ambulance trips",
+  addAmbulance: "Adding ambulances",
+  addBloodTransaction: "Recording blood transactions",
+  addBloodDonor: "Registering blood donors",
+  addBloodUnits: "Adding blood stock",
+  consumeBloodUnits: "Issuing blood units",
+  addInventoryItem: "Adding inventory items",
+  updateInventoryStock: "Updating inventory stock",
+  addEmployee: "Adding HR employees",
+  toggleEmployeeActiveStatus: "Changing employee status",
+  deleteEmployee: "Deleting employees",
+  markAttendance: "Marking attendance",
+  addPayroll: "Generating payroll",
+  deletePayroll: "Deleting payroll",
+  addUser: "Creating users",
+  updateUser: "Updating users",
+  updateRolePermissions: "Modifying role permissions",
+  addHospital: "Registering hospitals",
+  updateHospital: "Updating hospital settings",
+  deleteHospital: "Deleting hospitals",
+  resetHospitalData: "Resetting hospital data",
+  restoreBackup: "Restoring database backups",
+  getBackupJSON: "Downloading database backups",
+  generateActivationKey: "Generating activation keys",
+  revokeActivationKey: "Revoking activation keys",
+  activateCustomerHospital: "Activating new hospitals",
+  toggleHospitalBlock: "Blocking/unblocking hospitals",
+};
+
+export const DB: CareMatrixDatabase = new Proxy(rawDB, {
+  get(target, prop, receiver) {
+    const value = Reflect.get(target, prop, receiver);
+    if (typeof value !== "function") return value;
+    const methodName = String(prop);
+
+    if (DEMO_ALLOWED_METHODS.has(methodName)) {
+      return value.bind(target);
+    }
+
+    return (...args: any[]) => {
+      if (target.isDemoMode()) {
+        if (methodName === "logAction") {
+          return undefined;
+        }
+        const label = DEMO_ACTION_LABELS[methodName] || "Modifying data";
+        target.notifyDemoBlocked(label);
+
+        if (methodName === "getBackupJSON") return "{}";
+        if (methodName === "addPayroll") return "";
+        if (
+          methodName === "restoreBackup" ||
+          methodName === "consumeBloodUnits" ||
+          methodName === "revokeActivationKey" ||
+          methodName === "toggleHospitalBlock"
+        ) {
+          return false;
+        }
+        if (methodName === "syncWithCloud") return Promise.resolve(false);
+        if (methodName === "activateCustomerHospital") {
+          return { success: false, error: "Customer activation is disabled in Demo Mode." };
+        }
+        return undefined;
+      }
+
+      return value.apply(target, args);
+    };
+  },
+});
+
 export { firestore, auth };

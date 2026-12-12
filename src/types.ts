@@ -104,6 +104,7 @@ export interface UserProfile {
   specialization?: string; // For doctors
   department?: string; // For doctors/nurses/staff
   password?: string; // Add password field
+  isDemo?: boolean; // Restricted sandbox demo session
   createdAt: string;
   updatedAt: string;
 }

@@ -4,7 +4,7 @@ import { UserRole, UserProfile } from "../types";
 import { 
   Lock, User, Building2, ShieldCheck, Activity, Stethoscope, 
   Pill, FileText, Sparkles, CheckCircle2, Mail, HeartPulse, ArrowRight,
-  Eye, EyeOff, Cloud, BedDouble, ReceiptText, KeyRound
+  Eye, EyeOff, Cloud, BedDouble, ReceiptText, KeyRound, PlayCircle
 } from "lucide-react";
 
 interface Props {
@@ -117,10 +117,29 @@ export default function LoginPage({ onLogin, onOpenActivation }: Props) {
         }
       }
 
+      DB.setDemoMode(false);
       onLogin(user);
     } else {
       setError(`Incorrect password for ${user.name}. Please enter your valid password.`);
     }
+  };
+
+  const handleDemoLogin = () => {
+    setError("");
+    DB.setDemoMode(true);
+    const demoUser: UserProfile = {
+      id: "usr-demo",
+      hospitalId: "HOSP-001",
+      name: "Demo Guest (Restricted)",
+      email: "demo@carematrix.local",
+      role: UserRole.HOSPITAL_ADMIN,
+      phone: "",
+      status: "Active",
+      isDemo: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    onLogin(demoUser);
   };
 
   const FEATURES = [
@@ -133,104 +152,86 @@ export default function LoginPage({ onLogin, onOpenActivation }: Props) {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100/90 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex items-center justify-center p-3 sm:p-6 md:p-8 relative overflow-x-hidden">
-      {/* Background soft ambient graphics */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-teal-200/40 dark:bg-teal-900/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-200/40 dark:bg-cyan-900/20 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="w-full max-w-5xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 relative z-10">
+    <div className="min-h-screen bg-[#F4F7FA] dark:bg-[#09111E] text-slate-900 dark:text-slate-100 flex items-center justify-center p-4 sm:p-6 md:p-8">
+      <div className="w-full max-w-5xl bg-white dark:bg-[#0F1929] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         
-        {/* Left Side: App Branding & Hospital OS Features */}
-        <div className="lg:col-span-7 bg-gradient-to-br from-teal-50/70 via-slate-50 to-emerald-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40 p-6 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
+        {/* Left Side: Clinical Navy Hospital Suite Overview */}
+        <div className="lg:col-span-7 bg-gradient-to-br from-[#0B2545] via-[#0B3C5D] to-[#0F4C75] text-white p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
           
           <div className="space-y-6">
             {/* Header / Brand */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-white/15 pb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-gradient-to-tr from-teal-600 to-emerald-600 rounded-2xl shadow-md shadow-teal-600/20 text-white shrink-0">
+                <div className="p-2.5 bg-white/10 border border-white/15 rounded-xl text-teal-300 shrink-0">
                   <HeartPulse className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">Global Software</h2>
-                    <span className="px-2 py-0.5 text-[10px] font-bold bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-700 rounded-full uppercase tracking-wider">
-                      Cloud ERP
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Hospital Management & Operating System</p>
+                  <h2 className="text-lg font-bold tracking-tight text-white">Global Software</h2>
+                  <p className="text-xs text-slate-300 font-medium">CareMatrix Hospital Management System</p>
                 </div>
               </div>
 
-              {/* Cloud Database Real-time Sync Status */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shadow-xs">
-                <Cloud className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-                <span>Cloud Sync Active</span>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-teal-200">
+                <Cloud className="w-3.5 h-3.5 text-teal-300" />
+                <span>Cloud Sync Ready</span>
               </div>
             </div>
 
             {/* Hero Section */}
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-100/80 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 text-xs font-semibold rounded-full border border-teal-200 dark:border-teal-700 mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-                Multi-Tenant Hospital OS
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
-                Empowering Modern Healthcare with <span className="text-teal-600 dark:text-teal-400">Intelligent Digital Care</span>
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold text-teal-300 tracking-wide">
+                Clinical EMR &amp; Multi-Branch Hospital Suite
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight [text-wrap:balance]">
+                Precision Clinical Operations &amp; Electronic Health Records
               </h1>
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Complete hospital management suite for multi-branch operations, real-time bed allocations, electronic health records, automated billing, and pharmacy stock.
+              <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed max-w-xl">
+                Unified medical center software for patient charting, OPD &amp; IPD ward allocation, pathology diagnostics, pharmacy dispensing, and compliant billing.
               </p>
             </div>
 
             {/* Feature Highlights Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               {FEATURES.map((feat, idx) => {
                 const Icon = feat.icon;
                 return (
                   <div 
                     key={idx}
-                    className="p-3 bg-white/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 rounded-xl flex items-start gap-3 shadow-xs"
+                    className="p-3 bg-white/[0.06] border border-white/10 rounded-xl flex items-start gap-3"
                   >
-                    <div className="p-2 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 shrink-0 border border-teal-100 dark:border-teal-800">
+                    <div className="p-2 rounded-lg bg-teal-500/15 text-teal-300 shrink-0 border border-teal-400/20">
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">{feat.label}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{feat.desc}</p>
+                      <p className="text-xs font-semibold text-white">{feat.label}</p>
+                      <p className="text-[11px] text-slate-300 mt-0.5">{feat.desc}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            {/* Trust Badges */}
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800 pt-4">
-              <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-                <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                ABDM & HIPAA Compliant
-              </span>
-              <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                Role-Based Security
-              </span>
-              <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-                <Activity className="w-3.5 h-3.5 text-cyan-600" />
-                Real-Time Cloud Sync
-              </span>
+            {/* Unboxed Compliance Metadata */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-200 border-t border-white/15 pt-4">
+              <span className="font-medium">ABDM &amp; HIPAA Ready</span>
+              <span aria-hidden="true" className="text-white/35">·</span>
+              <span className="font-medium">Role-Based Access Control</span>
+              <span aria-hidden="true" className="text-white/35">·</span>
+              <span className="font-medium">Isolated Hospital Tenants</span>
             </div>
           </div>
 
         </div>
 
-        {/* Right Side: Sign In Card */}
-        <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-white dark:bg-slate-900 flex flex-col justify-between">
+        {/* Right Side: Sign In Workstation */}
+        <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-white dark:bg-[#0F1929] flex flex-col justify-between">
           <div>
             <div className="mb-6 text-left">
-              <div className="inline-flex p-2.5 bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 border border-teal-100 dark:border-teal-800 rounded-2xl mb-3 shadow-xs">
+              <div className="inline-flex p-2.5 bg-[#0B3C5D]/10 dark:bg-teal-950/60 text-[#0B3C5D] dark:text-teal-400 border border-[#0B3C5D]/15 dark:border-teal-800 rounded-xl mb-3">
                 <Building2 className="w-5 h-5" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Sign In to Dashboard</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Please enter your User ID or Email to access the system</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Clinician &amp; Staff Sign In</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your User ID or Email to access your medical center</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -293,10 +294,21 @@ export default function LoginPage({ onLogin, onOpenActivation }: Props) {
 
               <button 
                 type="submit" 
-                className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition shadow-md shadow-teal-600/20 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#0B3C5D] hover:bg-[#092E47] dark:bg-teal-600 dark:hover:bg-teal-700 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                Sign In to System
+                <span>Sign In to System</span>
                 <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDemoLogin}
+                className="w-full bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-semibold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <PlayCircle className="w-4 h-4 text-[#0B3C5D] dark:text-teal-400" />
+                <span>Try Live Demo</span>
+                <span aria-hidden="true" className="text-slate-400">·</span>
+                <span className="text-amber-700 dark:text-amber-400 font-medium">Restricted Preview</span>
               </button>
 
               {onOpenActivation && (
@@ -304,7 +316,7 @@ export default function LoginPage({ onLogin, onOpenActivation }: Props) {
                   <button
                     type="button"
                     onClick={onOpenActivation}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition py-1 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3C5D] hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition py-1 cursor-pointer"
                   >
                     <KeyRound className="w-3.5 h-3.5" />
                     <span>Have an Activation Key? Register Hospital</span>

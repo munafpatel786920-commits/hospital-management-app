@@ -115,6 +115,10 @@ export default function PatientManagement({
   };
 
   const handlePrintCard = (patient: Patient) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Printing patient cards");
+      return;
+    }
     onLogAction("Print Patient Card", `Triggered print layout for Patient ID ${patient.id}`);
     
     const hospital = DB.getHospitals().find(h => h.id === hospitalId);

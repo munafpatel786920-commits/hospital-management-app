@@ -357,6 +357,10 @@ export default function SupportModules({
   };
 
   const handlePrintLedger = () => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting billing ledger PDF");
+      return;
+    }
     const doc = new jsPDF();
     const config = COUNTRIES[countryCode] || COUNTRIES.US;
     
@@ -470,6 +474,10 @@ export default function SupportModules({
   };
 
   const handlePrintInvoice = (invoiceId: string, invoiceObj?: BillingInvoice) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Printing/downloading invoices");
+      return;
+    }
     const inv = invoiceObj || invoices.find(i => i.id === invoiceId);
     if (!inv) return;
     
@@ -767,6 +775,10 @@ export default function SupportModules({
   };
 
   const handlePrintSalarySlip = (emp: EmployeeHR, month: string, payrollId?: string) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting salary slips");
+      return;
+    }
     const doc = new jsPDF();
     const config = COUNTRIES[countryCode] || COUNTRIES.US;
     
@@ -1042,6 +1054,10 @@ export default function SupportModules({
   };
 
   const handlePrintPaySheet = (month: string) => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting paysheets");
+      return;
+    }
     const doc = new jsPDF("landscape");
     const config = COUNTRIES[countryCode] || COUNTRIES.US;
     
@@ -1268,6 +1284,10 @@ export default function SupportModules({
   ];
 
   const handleExportPDF = () => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting PDF reports");
+      return;
+    }
     onLogAction("Generate PDF Report", "Issued clinical financial statement PDF");
     const doc = new jsPDF();
     
@@ -1415,6 +1435,10 @@ export default function SupportModules({
   };
 
   const handleExportInventoryPDF = () => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting inventory PDFs");
+      return;
+    }
     onLogAction("Generate Inventory Report", "Issued pharmacy stock audit report PDF");
     const doc = new jsPDF();
     const formatNum = (num: number) => num.toLocaleString();
@@ -1473,6 +1497,10 @@ export default function SupportModules({
   };
 
   const handleExportHRDPDF = () => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting HR PDFs");
+      return;
+    }
     onLogAction("Generate HR Report", "Issued employee directory and payroll statement PDF");
     const doc = new jsPDF();
     
@@ -1516,6 +1544,10 @@ export default function SupportModules({
   };
 
   const handleExportClinicalPDF = () => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting clinical PDFs");
+      return;
+    }
     onLogAction("Generate Clinical Report", "Issued hospital activity summary report PDF");
     const doc = new jsPDF();
     
@@ -1587,6 +1619,10 @@ export default function SupportModules({
   };
 
   const handleExportExcel = () => {
+    if (DB.isDemoMode()) {
+      DB.notifyDemoBlocked("Exporting Excel spreadsheets");
+      return;
+    }
     onLogAction("Generate Excel Report", "Spreadsheet ledger xlsx exported.");
     
     // Prepare invoices array
